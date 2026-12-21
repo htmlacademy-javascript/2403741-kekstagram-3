@@ -1,71 +1,79 @@
 import { FormDataConfig } from './configs.js';
 
-function initEffectsEditor(formElement, imgUploadPreview, signal) {
-  const currentEffectElement = formElement.querySelector('input[name="effect"]:checked');
-  const sliderContainer = formElement.querySelector('.img-upload__effect-level');
-  const sliderElement = formElement.querySelector('.effect-level__slider');
-  const imgUploadEffectsContainer = formElement.querySelector('.img-upload__effects');
-  const effectLevelValue = formElement.querySelector('.effect-level__value');
-  const { EFFECTS } = FormDataConfig;
-  let currentEffect = currentEffectElement?.value;
+const { EFFECTS } = FormDataConfig;
+
+const updateSliderVisibility = (sliderContainerElement, currentEffect) => {
+  sliderContainerElement.classList.toggle('visually-hidden', currentEffect === EFFECTS.none.filter);
+};
+
+const updateSliderByOptions = (sliderElement, sliderOptions) => {
+  const { min, max, step } = sliderOptions;
+  sliderElement.noUiSlider.updateOptions({
+    range: {
+      min,
+      max,
+    },
+    start: max,
+    step
+  });
+};
+
+const makeOnEffectChange = (state, sliderContainerElement, sliderElement) => (evt) => {
+  state.currentEffect = evt.target.value;
+  updateSliderVisibility(sliderContainerElement, state.currentEffect);
+  updateSliderByOptions(sliderElement, EFFECTS[state.currentEffect]);
+};
+
+function createEffectsEditor(effectEditorElements, imgUploadPreviewElement, signal) {
+  const {
+    sliderContainerElement,
+    sliderElement,
+    imgUploadEffectsContainerElement,
+    effectLevelValueElement
+  } = effectEditorElements;
+
+  const state = {
+    currentEffect: EFFECTS.none.filter
+  };
 
   if (sliderElement.noUiSlider) {
     sliderElement.noUiSlider.destroy();
   }
 
-  noUiSlider.create(sliderElement, { range: { min: 0, max: 1 },
-    start: 0, connect: 'lower' });
+  noUiSlider.create(sliderElement, {
+    range: { min: 0, max: 1 },
+    start: 0,
+    connect: 'lower'
+  });
 
-  if (currentEffect === EFFECTS.none.filter) {
-    sliderContainer.classList.add('visually-hidden');
-  }
-
-  const updateSliderByOptions = (sliderOptions) => {
-    const { min, max, step } = sliderOptions;
-    sliderElement.noUiSlider.updateOptions({
-      range: {
-        min,
-        max,
-      },
-      start: max,
-      step
-    });
-  };
+  updateSliderVisibility(sliderContainerElement, state.currentEffect);
 
   const onSliderAbort = () => {
     sliderElement?.noUiSlider?.destroy();
+    imgUploadPreviewElement.style.filter = EFFECTS.none.filter;
+    effectLevelValueElement.value = '';
+    state.currentEffect = EFFECTS.none.filter;
+    updateSliderVisibility(sliderContainerElement, state.currentEffect);
   };
 
-  const onEffectChange = (evt) => {
-    const checkedEffect = evt.target.value;
-    currentEffect = checkedEffect;
-
-    if (currentEffect === EFFECTS.none.filter) {
-      sliderContainer.classList.add('visually-hidden');
-    }
-
-    if (currentEffect !== EFFECTS.none.filter) {
-      sliderContainer.classList.remove('visually-hidden');
-    }
-
-    updateSliderByOptions(EFFECTS[currentEffect]);
-  };
+  const onEffectChange = makeOnEffectChange(state, sliderContainerElement, sliderElement);
 
   signal.addEventListener('abort', onSliderAbort);
-  imgUploadEffectsContainer.addEventListener('change', onEffectChange, { signal });
+  imgUploadEffectsContainerElement.addEventListener('change', onEffectChange, { signal });
+
   sliderElement.noUiSlider.on('update', () => {
-    if (currentEffect === EFFECTS.none.filter) {
-      sliderContainer.classList.add('visually-hidden');
-      effectLevelValue.value = '';
-      imgUploadPreview.style.filter = EFFECTS.none.filter;
+    if (state.currentEffect === EFFECTS.none.filter) {
+      updateSliderVisibility(sliderContainerElement, state.currentEffect);
+      effectLevelValueElement.value = '';
+      imgUploadPreviewElement.style.filter = EFFECTS.none.filter;
       return;
     }
 
     const value = sliderElement.noUiSlider.get();
-    effectLevelValue.value = Number(value);
-    const { filter: filterName, expansion } = EFFECTS[currentEffect];
-    imgUploadPreview.style.filter = `${filterName}(${value}${expansion})`;
+    effectLevelValueElement.value = Number(value);
+    const { filter: filterName, expansion } = EFFECTS[state.currentEffect];
+    imgUploadPreviewElement.style.filter = `${filterName}(${value}${expansion})`;
   });
 }
 
-export { initEffectsEditor };
+export { createEffectsEditor };
