@@ -1,22 +1,22 @@
-const createComment = ({ avatar, message, name }, { COMMENT_WIDTH, COMMENT_HEIGHT }) => {
-  const comment = document.createElement('li');
-  comment.classList.add('social__comment');
+function createComment({ avatar, message, name }, { WIDTH, HEIGHT }) {
+  const commentElement = document.createElement('li');
+  commentElement.classList.add('social__comment');
 
-  const commentImg = document.createElement('img');
-  commentImg.classList.add('social__picture');
-  commentImg.src = avatar;
-  commentImg.alt = name;
-  commentImg.width = COMMENT_WIDTH;
-  commentImg.height = COMMENT_HEIGHT;
+  const commentImgElement = document.createElement('img');
+  commentImgElement.classList.add('social__picture');
+  commentImgElement.src = avatar;
+  commentImgElement.alt = name;
+  commentImgElement.width = WIDTH;
+  commentImgElement.height = HEIGHT;
 
-  const commentText = document.createElement('p');
-  commentText.classList.add('social__text');
-  commentText.textContent = message;
+  const commentTextElement = document.createElement('p');
+  commentTextElement.classList.add('social__text');
+  commentTextElement.textContent = message;
 
-  comment.append(commentImg);
-  comment.append(commentText);
+  commentElement.append(commentImgElement);
+  commentElement.append(commentTextElement);
 
-  return comment;
-};
+  return commentElement;
+}
 
 export { createComment };

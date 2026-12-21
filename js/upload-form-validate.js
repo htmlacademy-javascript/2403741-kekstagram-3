@@ -1,8 +1,8 @@
 import { FormDataConfig } from './configs.js';
 
 const { HASH_MIN_LENGTH, HASH_MAX_COUNT, DESCRIPTION_MAX_LENGTH } = FormDataConfig;
-const imgUploadForm = document.querySelector('.img-upload__form');
-const pristine = new Pristine(imgUploadForm, {
+const imgUploadFormElement = document.querySelector('.img-upload__form');
+const pristine = new Pristine(imgUploadFormElement, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
   errorTextClass: 'img-upload__field-wrapper--error'
@@ -11,7 +11,7 @@ const pristine = new Pristine(imgUploadForm, {
 let hashTagError = null;
 let descriptionError = null;
 
-const isHashtagsValid = (value) => {
+function isHashtagsValid (value) {
   hashTagError = '';
 
   const hashInput = value.trim();
@@ -46,15 +46,15 @@ const isHashtagsValid = (value) => {
   }
 
   return true;
-};
+}
 
 pristine.addValidator(
-  imgUploadForm.querySelector('.text__hashtags'),
+  imgUploadFormElement.querySelector('.text__hashtags'),
   isHashtagsValid,
   () => hashTagError
 );
 
-const isDescriptionValid = (value) => {
+function isDescriptionValid(value) {
   descriptionError = '';
 
   if (value.length > DESCRIPTION_MAX_LENGTH) {
@@ -63,16 +63,20 @@ const isDescriptionValid = (value) => {
   }
 
   return true;
-};
+}
 
 pristine.addValidator(
-  imgUploadForm.querySelector('.text__description'),
+  imgUploadFormElement.querySelector('.text__description'),
   isDescriptionValid,
   () => descriptionError
 );
 
-const isFormValid = () => pristine.validate();
+function isFormValid () {
+  return pristine.validate();
+}
 
-const resetForm = () => pristine.reset();
+function resetForm() {
+  pristine.reset();
+}
 
 export { isFormValid, resetForm };

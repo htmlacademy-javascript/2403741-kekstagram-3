@@ -2,65 +2,64 @@ import { createGallery } from './gallery.js';
 import { generateRandomNumber, debounce } from './utils.js';
 import { Filters } from './configs.js';
 
-function initFilters(pictureContainer, data) {
-  const filtersWrapper = document.querySelector('.img-filters');
+const setActiveClass = (filtersWrapperElement, element) => {
+  filtersWrapperElement.querySelector('.img-filters__button--active').classList.remove('img-filters__button--active');
+  element.classList.add('img-filters__button--active');
+};
 
-  filtersWrapper.classList.remove('img-filters--inactive');
+const setRandomData = (pictureContainerSelector, pictures) => {
+  const uniqueNumbers = new Set();
+  const count = Math.min(Filters.MAX_RANDOM_IMG, pictures.length);
 
-  const setActiveClass = (element) => {
-    filtersWrapper.querySelector('.img-filters__button--active').classList.remove('img-filters__button--active');
-    element.classList.add('img-filters__button--active');
-  };
+  while (uniqueNumbers.size < count) {
+    uniqueNumbers.add(generateRandomNumber(0, pictures.length - 1));
+  }
 
-  const setDefaultData = (pictures) => {
-    createGallery(pictureContainer, pictures);
-  };
+  const randomPictures = [...uniqueNumbers].map((uniqueNumber) => pictures[uniqueNumber]);
 
-  const setRandomData = (pictures) => {
-    const uniqueNumbers = new Set();
-    const count = Math.min(Filters.MAX_RANDOM_IMG, pictures.length);
+  createGallery(pictureContainerSelector, randomPictures);
+};
 
-    while(uniqueNumbers.size < count) {
-      uniqueNumbers.add(generateRandomNumber(0, pictures.length - 1));
-    }
+const setDiscussionData = (pictureContainerSelector, pictures) => {
+  const sortedPictures = [...pictures];
+  sortedPictures.sort((pictureFirst, pictureSecond) => pictureSecond?.comments?.length - pictureFirst?.comments?.length);
+  createGallery(pictureContainerSelector, sortedPictures);
+};
 
-    const randomPictures = [...uniqueNumbers].map((uniqueNumber) => pictures[uniqueNumber]);
+const makeRenderDebouncedData = (pictureContainerSelector, data) => debounce((buttonElement) => {
+  if (buttonElement.id === 'filter-random') {
+    setRandomData(pictureContainerSelector, data);
+    return;
+  }
 
-    createGallery(pictureContainer, randomPictures);
-  };
+  if (buttonElement.id === 'filter-discussed') {
+    setDiscussionData(pictureContainerSelector, data);
+    return;
+  }
 
-  const setDiscussionData = (pictures) => {
-    const sortedPictures = [...pictures];
-    sortedPictures.sort((pictureFirst, pictureSecond) => pictureSecond?.comments?.length - pictureFirst?.comments?.length);
-    createGallery(pictureContainer, sortedPictures);
-  };
+  createGallery(pictureContainerSelector, data);
+}, Filters.DELAY);
 
-  const renderDebouncedData = debounce((button) => {
-    if (button.id === 'filter-random') {
-      setRandomData(data);
-      return;
-    }
+const makeOnFiltersWrapperClick = (filtersWrapperElement, renderDebouncedData) => (evt) => {
+  const buttonElement = evt.target.closest('.img-filters__button');
 
-    if (button.id === 'filter-discussed') {
-      setDiscussionData(data);
-      return;
-    }
+  if (!buttonElement || buttonElement.classList.contains('img-filters__button--active')) {
+    return;
+  }
 
-    setDefaultData(data);
-  }, Filters.DELAY);
+  setActiveClass(filtersWrapperElement, buttonElement);
+  renderDebouncedData(buttonElement);
+};
 
-  const onFiltersWrapperClick = (evt) => {
-    const button = evt.target.closest('.img-filters__button');
+function initFilters(pictureContainerSelector, data) {
+  const filtersWrapperElement = document.querySelector('.img-filters');
 
-    if (!button || button.classList.contains('img-filters__button--active')) {
-      return;
-    }
+  filtersWrapperElement.classList.remove('img-filters--inactive');
 
-    setActiveClass(button);
-    renderDebouncedData(button);
-  };
+  const renderDebouncedData = makeRenderDebouncedData(pictureContainerSelector, data);
+  const onFiltersWrapperClick = makeOnFiltersWrapperClick(filtersWrapperElement, renderDebouncedData);
 
-  filtersWrapper.addEventListener('click', onFiltersWrapperClick);
+  filtersWrapperElement.addEventListener('click', onFiltersWrapperClick);
 }
 
 export { initFilters };

@@ -1,11 +1,11 @@
 import { getTemplate } from './utils.js';
 
-function createPictures(pictureContainer, picturesData, renderConfig) {
+function createPictures(pictureContainerSelector, picturesData, renderConfig) {
   const picturesInfo = new WeakMap();
-  const picturesList = document.querySelector(pictureContainer);
+  const picturesListElement = document.querySelector(pictureContainerSelector);
   const picturesFragment = document.createDocumentFragment();
 
-  const elementsToRemove = picturesList.querySelectorAll(renderConfig.TEMPLATE_ROOT);
+  const elementsToRemove = picturesListElement.querySelectorAll(renderConfig.TEMPLATE_ROOT);
   elementsToRemove.forEach((element) => element.remove());
 
   const createPicture = (
@@ -23,28 +23,28 @@ function createPictures(pictureContainer, picturesData, renderConfig) {
       TEMPLATE_LIKES,
       TEMPLATE_COMMENTS
     }) => {
-    const pictureTemplate = getTemplate(TEMPLATE_NAME, TEMPLATE_ROOT);
+    const pictureElement = getTemplate(TEMPLATE_NAME, TEMPLATE_ROOT);
 
-    const img = pictureTemplate.querySelector('img');
-    img.src = url;
-    img.alt = description;
+    const imgElement = pictureElement.querySelector('img');
+    imgElement.src = url;
+    imgElement.alt = description;
 
-    const likes = pictureTemplate.querySelector(TEMPLATE_LIKES);
-    likes.textContent = likesCount;
+    const likesElement = pictureElement.querySelector(TEMPLATE_LIKES);
+    likesElement.textContent = likesCount;
 
-    const comments = pictureTemplate.querySelector(TEMPLATE_COMMENTS);
-    comments.textContent = commentsCount;
+    const commentsElement = pictureElement.querySelector(TEMPLATE_COMMENTS);
+    commentsElement.textContent = commentsCount;
 
-    return pictureTemplate;
+    return pictureElement;
   };
 
   picturesData.forEach((pictureData) => {
-    const picture = createPicture(pictureData, renderConfig);
-    picturesInfo.set(picture, pictureData);
-    picturesFragment.append(picture);
+    const pictureElement = createPicture(pictureData, renderConfig);
+    picturesInfo.set(pictureElement, pictureData);
+    picturesFragment.append(pictureElement);
   });
 
-  picturesList.append(picturesFragment);
+  picturesListElement.append(picturesFragment);
 
   return picturesInfo;
 }

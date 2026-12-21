@@ -44,8 +44,8 @@ const FormDataConfig = Object.freeze({
 });
 
 const CommentConfig = Object.freeze({
-  COMMENT_WIDTH: 35,
-  COMMENT_HEIGHT: 35,
+  WIDTH: 35,
+  HEIGHT: 35,
 });
 
 export {
