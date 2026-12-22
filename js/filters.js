@@ -22,7 +22,7 @@ const setRandomData = (pictureContainerSelector, pictures) => {
 
 const setDiscussionData = (pictureContainerSelector, pictures) => {
   const sortedPictures = [...pictures];
-  sortedPictures.sort((pictureFirst, pictureSecond) => pictureSecond?.comments?.length - pictureFirst?.comments?.length);
+  sortedPictures.sort((pictureFirst, pictureSecond) => pictureSecond.comments?.length - pictureFirst.comments?.length);
   createGallery(pictureContainerSelector, sortedPictures);
 };
 
